@@ -23,7 +23,9 @@ export const SettingsView: React.FC = () => {
   const [autoContainmentEnabled, setAutoContainmentEnabled] = useState<boolean>(true);
 
   // Backend API test state
-  const [apiUrl, setApiUrl] = useState<string>('http://localhost:8000/api/v1');
+  const [apiUrl, setApiUrl] = useState<string>(
+    `${(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')}/api/v1`
+  );
   const [isTestingPing, setIsTestingPing] = useState<boolean>(false);
   const [pingStatus, setPingStatus] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState<boolean>(false);
@@ -32,8 +34,8 @@ export const SettingsView: React.FC = () => {
     setIsTestingPing(true);
     soundFX.playScan();
     try {
-      const ok = await api.checkHealth();
-      if (ok) {
+      const health = await api.checkHealth();
+      if (health.status === 'ok') {
         setPingStatus('Backend API online & responsive (HTTP 200 OK)');
         soundFX.playSuccess();
       } else {
